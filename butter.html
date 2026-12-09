@@ -101,4 +101,42 @@ function frame(ms) {
       wp.push({ q, c: p.c });
     }
   }
+  wp.sort((m, n) => m.q.z - n.q.z);
+  const sz = Math.max(1.6, S * 0.017);
+  for (const w of wp) {
+    ctx.fillStyle = w.c;
+    const s = sz * w.q.f;
+    ctx.fillRect(w.q.x - s / 2, w.q.y - s / 2, s, s);
+  }
+  
+  ctx.fillStyle = 'rgb(210,210,225)';
+  for (const b of body) { const q = project(b.x, b.y, b.z, pitch, roll, S, px, py); ctx.fillRect(q.x - sz * 0.7, q.y - sz * 0.7, sz * 1.4, sz * 1.4); }
+  for (const side of [1, -1]) for (const a of ant) {
+    const q = project(side * a.x, a.y, a.z, pitch, roll, S, px, py);
+    ctx.fillRect(q.x - sz * 0.4, q.y - sz * 0.4, sz * 0.8, sz * 0.8);
+  }
+
  
+  for (let i = 0; i < 5; i++) {
+    const p = wing[(Math.random() * wing.length) | 0];
+    const side = Math.random() < 0.5 ? 1 : -1;
+    const a = flap(p.low ? 0.05 : 0);
+    const q = project(side * p.x * Math.cos(a), p.y, p.x * Math.sin(a), pitch, roll, S, px, py);
+    trail.push({ x: q.x, y: q.y, vx: -vx * 0.15 + (Math.random() - 0.5) * 0.6, vy: -vy * 0.15 + (Math.random() - 0.5) * 0.6 + 0.1, life: 1, r: 2 + Math.random() * 5 });
+  }
+  for (let i = trail.length - 1; i >= 0; i--) {
+    const p = trail[i];
+    p.x += p.vx; p.y += p.vy; p.vx *= 0.99; p.life -= 0.012;
+    if (p.life <= 0) { trail.splice(i, 1); continue; }
+    ctx.fillStyle = 'rgba(50,100,255,' + (p.life * 0.22).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.4 - p.life * 0.5), 0, 6.2832); ctx.fill();
+  }
+  if (trail.length > 900) trail.splice(0, trail.length - 900);
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
+
