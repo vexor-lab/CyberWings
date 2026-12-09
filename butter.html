@@ -24,3 +24,26 @@ function resize() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = '#05060d'; ctx.fillRect(0, 0, W, H);
 }
+addEventListener('resize', resize); resize();
+
+
+function ell(x, y, cx, cy, rx, ry, rot) {
+  const c = Math.cos(rot), s = Math.sin(rot), dx = x - cx, dy = y - cy;
+  const u = (dx * c + dy * s) / rx, v = (-dx * s + dy * c) / ry;
+  return u * u + v * v;
+}
+const wing = [];
+for (let x = 0.04; x < 1.2; x += 0.042) {
+  for (let y = -0.95; y < 1.0; y += 0.042) {
+    const a = ell(x, y, 0.62, 0.5, 0.62, 0.42, 0.55);
+    const b = ell(x, y, 0.38, -0.42, 0.38, 0.42, -0.35); 
+    let low = false, d;
+    if (a <= 1) d = a; else if (b <= 1) { d = b; low = true; } else continue;
+    let r, g, bl;
+    if (d > 0.8) { r = 30; g = 12; bl = 16; }                    
+    else if (!low) { r = 238; g = 70 + 70 * (1 - d); bl = 38; }  
+    else { r = 205; g = 55 + 25 * (1 - d); bl = 48; }            
+    if (d > 0.62 && d <= 0.8 && (Math.round(x * 22) + Math.round(y * 22)) % 3 === 0) { r = g = bl = 245; } 
+    wing.push({ x, y, low, c: 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (bl | 0) + ')' });
+  }
+}
