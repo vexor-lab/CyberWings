@@ -47,3 +47,26 @@ for (let x = 0.04; x < 1.2; x += 0.042) {
     wing.push({ x, y, low, c: 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (bl | 0) + ')' });
   }
 }
+const body = [];
+for (let i = 0; i <= 16; i++) body.push({ x: 0, y: -0.4 + i * 0.055, z: 0 });
+const ant = [];
+for (let i = 1; i <= 6; i++) { const k = i / 6; ant.push({ x: 0.16 * k * k + 0.02 * k, y: 0.5 + 0.28 * k, z: 0 }); }
+
+
+const trail = [];
+let px = 0, py = 0, vx = 0, vy = 0, roll = 0, first = true, YAW = 0;
+
+function project(X, Y, Z, pitch, rl, S, ox, oy) {
+  
+  const cyw = Math.cos(YAW), syw = Math.sin(YAW);
+  const X0 = X * cyw - Z * syw; Z = X * syw + Z * cyw; X = X0;
+ 
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const y1 = Y * cp - Z * sp, z1 = Y * sp + Z * cp;
+ 
+  const cr = Math.cos(rl), sr = Math.sin(rl);
+  const x2 = X * cr - y1 * sr, y2 = X * sr + y1 * cr;
+  const f = 1 / (1 - z1 * 0.35);
+  return { x: ox + x2 * S * f, y: oy - y2 * S * f, z: z1, f };
+}
+
